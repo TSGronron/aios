@@ -1,34 +1,43 @@
-import sqlite3
 
-conn = sqlite3.connect("memory.db")
-cur = conn.cursor()
+from core.memory import init_db, save_note, get_notes
 
-while True:
-	print("\n=== AI OS Assistant ===")
-	print("1.Add learning log")
-	print("2.Show logs")
-	print("3.Exit")
 
-	choice = input("> ")
+def run():
+    init_db()
 
-	if choice == "1":
-		log = input("Learning log: ")
+    while True:
+        print("\n=== AIOS Assistant ===")
+        print("1. 記憶を追加")
+        print("2. 記憶を確認")
+        print("3. 終了")
 
-		cur.execute(
-			"INSERT INTO notes (content) VALUES (?)",
-			(log,)
-		)
+        choice = input("> ").strip()
 
-		print("Saved.")
-	elif choice == "2":
-		cur.execute("SELECT * FROM noets")
+        if choice == "1":
+            content = input("記憶する内容: ").strip()
 
-		rows = cur.fetchall()
+            if content:
+                save_note(content)
+                print("記憶しました。")
+            else:
+                print("内容を入力してください。")
 
-		for row in rows:
-			print(row)
+        elif choice == "2":
+            notes = get_notes()
 
-	elif choice == "3":
-		break
+            if not notes:
+                print("まだ記憶がありません。")
 
-conn.close()
+            for note_id, content in notes:
+                print(f"{note_id}: {content}")
+
+        elif choice == "3":
+            print("AIOSを終了します。")
+            break
+
+        else:
+            print("無効な入力です。")
+
+
+if __name__ == "__main__":
+    run()
